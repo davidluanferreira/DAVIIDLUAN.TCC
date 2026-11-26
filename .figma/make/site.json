@@ -1,0 +1,10 @@
+{
+  "description": "Apresenta uma academia com fotos, serviços e informações para ajudar interessados a conhecer o espaço e encontrar opções de treino.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
