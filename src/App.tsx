@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import heroImage from './assets/hero-gym.png'
 
 const programs = [
@@ -48,6 +48,136 @@ function CheckIcon() {
   )
 }
 
+function ForgeChallenge() {
+  const [status, setStatus] = useState<'idle' | 'playing' | 'finished'>('idle')
+  const [time, setTime] = useState(10)
+  const [reps, setReps] = useState(0)
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (status !== 'playing') return
+    if (time === 0) {
+      setStatus('finished')
+      return
+    }
+    const timer = window.setTimeout(() => setTime((value) => value - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [status, time])
+
+  const discount = reps >= 20 ? 50 : reps >= 15 ? 30 : reps >= 10 ? 20 : reps >= 5 ? 10 : 5
+  const code = `FORGE${discount}`
+
+  function startGame() {
+    setReps(0)
+    setTime(10)
+    setCopied(false)
+    setStatus('playing')
+  }
+
+  function copyCode() {
+    void navigator.clipboard?.writeText(code)
+    setCopied(true)
+  }
+
+  return (
+    <section id="desafio" className="relative overflow-hidden border-y border-white/10 bg-[#0e0e0e] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+      <div className="pointer-events-none absolute -top-44 -right-44 h-[520px] w-[520px] rounded-full bg-[#d7ff37]/10 blur-[100px]" />
+      <div className="relative mx-auto grid max-w-[1180px] gap-14 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+        <div>
+          <p className="eyebrow">Forge Challenge</p>
+          <h2 className="section-title">Sua força<br />vale desconto.</h2>
+          <p className="mt-7 max-w-md text-sm leading-7 text-white/55">
+            Faça o máximo de repetições em 10 segundos. Quanto mais rápido você for, maior será seu desconto na primeira mensalidade.
+          </p>
+          <div className="mt-8 grid max-w-md grid-cols-5 gap-1">
+            {[
+              ['5', '5%'],
+              ['5+', '10%'],
+              ['10+', '20%'],
+              ['15+', '30%'],
+              ['20+', '50%'],
+            ].map(([goal, prize]) => (
+              <div key={prize} className="border border-white/10 bg-white/[.03] px-2 py-3 text-center">
+                <strong className="block font-display text-xl text-[#d7ff37]">{prize}</strong>
+                <span className="text-[8px] font-bold tracking-wider text-white/35 uppercase">{goal} reps</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative border border-white/15 bg-[#151515] p-5 shadow-2xl sm:p-8">
+          <div className="mb-7 flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-extrabold tracking-[.2em] text-white/35 uppercase">Cronômetro</p>
+              <strong className={`font-display text-6xl leading-none ${time <= 3 && status === 'playing' ? 'text-[#d7ff37]' : ''}`}>
+                {String(time).padStart(2, '0')}<span className="text-2xl text-white/30">s</span>
+              </strong>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] font-extrabold tracking-[.2em] text-white/35 uppercase">Repetições</p>
+              <strong className="font-display text-6xl leading-none text-[#d7ff37]">{String(reps).padStart(2, '0')}</strong>
+            </div>
+          </div>
+
+          <div className="mb-7 h-2 overflow-hidden bg-white/10">
+            <div
+              className="h-full bg-[#d7ff37] transition-[width] duration-150"
+              style={{ width: `${Math.min((reps / 20) * 100, 100)}%` }}
+            />
+          </div>
+
+          {status === 'idle' && (
+            <div className="flex min-h-72 flex-col items-center justify-center border border-dashed border-white/15 bg-black/20 px-6 text-center">
+              <div className="relative mb-8 flex h-20 w-64 items-center justify-center">
+                <span className="h-3 w-40 bg-[#d7ff37]" />
+                <span className="absolute left-5 h-16 w-4 border-4 border-[#d7ff37]" />
+                <span className="absolute left-11 h-12 w-3 bg-[#d7ff37]" />
+                <span className="absolute right-5 h-16 w-4 border-4 border-[#d7ff37]" />
+                <span className="absolute right-11 h-12 w-3 bg-[#d7ff37]" />
+              </div>
+              <h3 className="font-display text-4xl uppercase">Pronto para o desafio?</h3>
+              <p className="mt-2 max-w-sm text-xs leading-5 text-white/45">Aperte o botão o mais rápido que puder antes do tempo acabar.</p>
+              <button onClick={startGame} className="mt-7 bg-[#d7ff37] px-8 py-4 text-xs font-extrabold tracking-[.16em] text-black uppercase transition hover:bg-white">
+                Iniciar desafio
+              </button>
+            </div>
+          )}
+
+          {status === 'playing' && (
+            <button
+              onClick={() => setReps((value) => value + 1)}
+              className="group flex min-h-72 w-full touch-manipulation select-none flex-col items-center justify-center border border-[#d7ff37]/40 bg-[#d7ff37] text-black transition active:scale-[.98] active:bg-white"
+            >
+              <span className="font-display text-[7rem] leading-[.75] sm:text-[9rem]">FORÇA!</span>
+              <span className="mt-5 text-[11px] font-extrabold tracking-[.2em] uppercase">Clique para fazer uma repetição</span>
+            </button>
+          )}
+
+          {status === 'finished' && (
+            <div className="flex min-h-72 flex-col items-center justify-center border border-[#d7ff37] bg-[#d7ff37] px-6 text-center text-black">
+              <p className="text-[10px] font-extrabold tracking-[.2em] uppercase">Desafio concluído</p>
+              <p className="mt-3 font-display text-8xl leading-none">{discount}% OFF</p>
+              <p className="mt-2 text-sm font-bold">Você fez {reps} repetições. Resultado conquistado.</p>
+              <div className="mt-6 flex w-full max-w-sm border-2 border-black bg-white">
+                <strong className="flex-1 px-4 py-3 font-mono text-sm tracking-[.18em]">{code}</strong>
+                <button onClick={copyCode} className="bg-black px-5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+                  {copied ? 'Copiado' : 'Copiar'}
+                </button>
+              </div>
+              <button onClick={startGame} className="mt-5 text-[10px] font-extrabold tracking-[.16em] uppercase underline underline-offset-4">
+                Jogar novamente
+              </button>
+            </div>
+          )}
+          <p className="mt-4 text-center text-[9px] leading-4 tracking-wide text-white/30 uppercase">
+            Válido na primeira mensalidade. Um resgate por CPF. Benefício não cumulativo.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -61,6 +191,7 @@ export default function App() {
           <nav className="hidden items-center gap-9 text-[11px] font-bold tracking-[.18em] text-white/70 uppercase md:flex">
             <a className="transition hover:text-white" href="#sobre">A academia</a>
             <a className="transition hover:text-white" href="#treinos">Treinos</a>
+            <a className="transition hover:text-white" href="#desafio">Desafio</a>
             <a className="transition hover:text-white" href="#planos">Planos</a>
             <a className="transition hover:text-white" href="#contato">Contato</a>
           </nav>
@@ -85,6 +216,7 @@ export default function App() {
               {[
                 ['#sobre', 'A academia'],
                 ['#treinos', 'Treinos'],
+                ['#desafio', 'Desafio'],
                 ['#planos', 'Planos'],
                 ['#contato', 'Contato'],
               ].map(([href, label]) => (
@@ -191,6 +323,8 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      <ForgeChallenge />
 
       <section id="planos" className="px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
         <div className="mx-auto max-w-[1180px]">
